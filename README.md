@@ -21,12 +21,11 @@ If you're building your own portfolio, feel free to use this repo for inspiratio
   - [Career Highlights modal](#6-career-highlights-modal)
   - [Image zoom modal](#7-image-zoom-modal)
   - [Project cards with hover overlay](#8-project-cards-with-hover-overlay)
-  - [Contact form → Google Sheets (no backend)](#9-contact-form--google-sheets-no-backend)
-  - ["Ask AI about me" footer links](#10-ask-ai-about-me-footer-links)
-  - [Responsive layout](#11-responsive-layout)
-  - [Accessibility](#12-accessibility)
-  - [SEO and link previews](#13-seo-and-link-previews)
-  - [Performance](#14-performance)
+  - ["Ask AI about me" footer links](#9-ask-ai-about-me-footer-links)
+  - [Responsive layout](#10-responsive-layout)
+  - [Accessibility](#11-accessibility)
+  - [SEO and link previews](#12-seo-and-link-previews)
+  - [Performance](#13-performance)
 - [Deploying on GitHub Pages](#deploying-on-github-pages)
 - [Using this as a template](#using-this-as-a-template)
 - [Credits](#credits)
@@ -38,7 +37,7 @@ If you're building your own portfolio, feel free to use this repo for inspiratio
 ```
 ├── index.html          # All page content and markup, plus the image zoom modal script
 ├── style.css           # All styles, grouped into commented sections
-├── script.js           # Animations, tabs, menu, modals, skills explorer, night sky, form
+├── script.js           # Animations, tabs, menu, modals, skills explorer, night sky
 ├── skills-data.js      # The skills list (edit this file, not the code, to change skills)
 ├── images/             # WebP images for the site, plus PNGs for the favicon and link previews
 ├── ResumeKaustubh.pdf  # The file behind the "Download Resume" button
@@ -194,23 +193,7 @@ The same `createNightSky()` function runs on every `.night-sky` canvas, so the s
 - **Keyboard support:** the same effect also triggers on `:focus-within`, so tabbing to a card's link opens its overlay.
 - **Touch screens** have no hover, so `@media (hover: none)` shows the title, description and link permanently below the image instead.
 
-### 9. Contact form → Google Sheets (no backend)
-
-**Files:** `index.html` (`#contact-form`), `script.js` → _FORM SUBMISSION_
-
-The form saves messages to a Google Sheet through a **Google Apps Script web app**, so there's no server to host.
-
-```js
-fetch(scriptURL, { method: "POST", mode: "no-cors", body: new FormData(form) });
-```
-
-- `e.preventDefault()` keeps the user on the page, and a status message shows "Submitting…", then a success or error message.
-- `mode: 'no-cors'` lets the request reach Apps Script, which doesn't send CORS headers. The trade-off is that the script can't read the response, so "success" means the request was sent without a network error.
-- The input `name` attributes (`Name`, `email`, `Message`) must match the column headers in the sheet.
-
-To set up your own, create a Google Sheet, add an Apps Script that appends `e.parameter` values as a new row and deploy it as a web app ("Anyone" access). Then replace `scriptURL` with your deployment URL. Search for "submit HTML form to Google Sheets Apps Script" for step-by-step guides.
-
-### 10. "Ask AI about me" footer links
+### 9. "Ask AI about me" footer links
 
 **Files:** `index.html` (`.ask-ai` in the footer), `style.css` → _FOOTER_
 
@@ -241,7 +224,7 @@ To make the encoded prompt, run `encodeURIComponent("your prompt")` in the brows
 - **Reduced motion:** the twinkle, spin and lift are turned off and only the colours change.
 - **Caveat:** these URL formats aren't official APIs and can change, and some services may ask visitors to log in. Click each link now and then to check it still works.
 
-### 11. Responsive layout
+### 10. Responsive layout
 
 **File:** `style.css` → _TABLET VIEW_, _MOBILE VIEW_
 
@@ -249,7 +232,7 @@ To make the encoded prompt, run `encodeURIComponent("your prompt")` in the brows
 - Sizes use `clamp()` (for example `gap: clamp(20px, 3vw, 40px)`), so spacing and type scale smoothly between breakpoints.
 - Features check what the device can do (`@media (hover: none)`), not only how wide the screen is. A large tablet still gets touch-friendly cards.
 
-### 12. Accessibility
+### 11. Accessibility
 
 Things that help keyboard and screen-reader users:
 
@@ -259,7 +242,7 @@ Things that help keyboard and screen-reader users:
 - `prefers-reduced-motion` turns off spinning, twinkling and zoom animations.
 - Text colours chosen for contrast. For example, the green on dark tab labels is about 13:1, well above the 4.5:1 minimum.
 
-### 13. SEO and link previews
+### 12. SEO and link previews
 
 **File:** `index.html` `<head>`, `robots.txt`, `sitemap.xml`
 
@@ -268,7 +251,7 @@ Things that help keyboard and screen-reader users:
 - **JSON-LD structured data** (`schema.org/Person`) with name, job title, universities and social profiles. This helps Google connect the site to the person.
 - `robots.txt` and `sitemap.xml` for crawlers, plus Google Analytics (gtag.js).
 
-### 14. Performance
+### 13. Performance
 
 - Images are **WebP** and use `loading="lazy"`. Project images are 1200×1200 with `aspect-ratio: 1 / 1` set, so the layout doesn't jump while they load.
 - Icons are **inline SVGs** (shapes from Font Awesome Free) instead of a whole icon font. They size with `font-size` and take the text colour.
@@ -296,7 +279,7 @@ You're welcome to learn from this code and reuse techniques. If you build your o
 2. **Edit `skills-data.js`** with your own skills and places. No code changes are needed.
 3. **Swap the About image.** If you keep the night sky, update `STAR_SPOTS` and `METEOR_PATHS` in `script.js` to fractions that fall on empty sky in _your_ image. A quick way is to temporarily log `offsetX / width` and `offsetY / height` on click.
 4. **Update the "Ask AI about me" prompt** in the footer links so it points to your own site and name.
-5. Change the accent colours in `style.css`: green (`#00ff88`) for About, coral and orange for Projects and Contact, and purple for the contact buttons.
+5. Change the accent colours in `style.css`: green (`#00ff88`) for About, coral and orange for Projects and Contact, and purple for the resume button.
 
 ## Credits
 

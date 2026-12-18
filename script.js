@@ -62,32 +62,6 @@ navLinks.forEach(link => {
   });
 });
 
-// === FORM SUBMISSION ===
-const scriptURL = 'https://script.google.com/macros/s/AKfycbzMBDvdMzSuhwK_JD5KXSlOAGVlg3Ltq4ptgcXUUm_b-wLoVWkXM7xFAzY2NcA5oI2Hwg/exec';
-const form = document.forms['submit-to-google-sheet'];
-const msg = document.createElement('p'); // message element
-msg.id = "form-message";
-msg.style.color = "lightgreen";
-msg.style.fontSize = "1rem";
-msg.style.marginTop = "10px";
-form.appendChild(msg);
-
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  msg.textContent = "Submitting...";
-
-  fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: new FormData(form) })
-    .then(() => {
-      msg.textContent = "✅ Message sent successfully!";
-      form.reset();
-      setTimeout(() => msg.textContent = "", 4000);
-    })
-    .catch(error => {
-      console.error('Error!', error.message);
-      msg.textContent = "❌ Something went wrong. Please try again.";
-    });
-});
-
 // === CAREER HIGHLIGHTS MODAL ===
 const highlightsOverlay = document.getElementById('highlights-overlay');
 
