@@ -188,7 +188,7 @@ The same `createNightSky()` function runs on every `.night-sky` canvas, so the s
 
 **Files:** `index.html` (`.work-list`, `.work`, `.layer`), `style.css` → _PROJECTS_
 
-- **Layout:** `.work-list` is a wrapping flexbox (`flex: 1 1 280px; max-width: 380px` per card). Without any media queries this gives 3 cards per row on desktop, 2 on tablets (with the third centred) and 1 on phones.
+- **Layout:** `.work-list` is a CSS grid: 4 cards in one row on desktop (1200px and up), a 2×2 grid on laptops and tablets (cards capped at 380px) and 1 per row on phones. With four projects this never leaves a card alone on a row; if you add or remove a project, change the column counts to match.
 - **Hover effect:** `.layer` is a gradient panel at the bottom of the card with `height: 0`. On hover the image scales up to 1.1 and the layer grows to `height: 100%`, showing the title, description and link.
 - **Keyboard support:** the same effect also triggers on `:focus-within`, so tabbing to a card's link opens its overlay.
 - **Touch screens** have no hover, so `@media (hover: none)` shows the title, description and link permanently below the image instead.

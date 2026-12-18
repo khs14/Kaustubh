@@ -1167,21 +1167,26 @@ nav ul li a:hover::after {
   margin-bottom: 30px;
 }
 
-/* Cards wrap on their own: 3 per row on desktop, 2 on tablets
-   (the third centered underneath), 1 on phones. Width is capped so
-   cards never get huge on wide monitors. Images are 1200 x 1200 (1:1). */
+/* Four cards: one row of 4 on desktop, 2 x 2 on laptops and tablets,
+   1 per row on phones, so a card is never left alone on a row.
+   Images are 1200 x 1200 (1:1). */
 .work-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-content: center;
-  gap: clamp(20px, 3vw, 40px);
+  gap: clamp(20px, 2.5vw, 32px);
   max-width: 1220px;
   margin: 50px auto 0;
 }
 
+@media only screen and (max-width: 1199px) {
+  .work-list {
+    grid-template-columns: repeat(2, minmax(0, 380px));
+  }
+}
+
 .work {
-  flex: 1 1 280px;
-  max-width: 380px;
+  min-width: 0;
   border-radius: 10px;
   position: relative;
   overflow: hidden;
@@ -1891,11 +1896,7 @@ nav ul li a:hover::after {
 
   .work-list {
     margin-top: 30px;
-  }
-
-  .work {
-    flex-basis: 100%;
-    max-width: 400px;
+    grid-template-columns: minmax(0, 400px);
   }
 
   #footer p {
