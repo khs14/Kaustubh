@@ -62,6 +62,43 @@ navLinks.forEach(link => {
   });
 });
 
+// === COPY EMAIL ===
+function copyEmail(btn) {
+  const email = btn.dataset.email;
+  const status = document.getElementById('copy-status');
+
+  const showResult = (ok) => {
+    btn.classList.toggle('copied', ok);
+    status.textContent = ok ? 'Copied!' : 'Press Ctrl+C to copy';
+    clearTimeout(btn.resetTimer);
+    btn.resetTimer = setTimeout(() => {
+      btn.classList.remove('copied');
+      status.textContent = '';
+    }, 2000);
+  };
+
+  // Fallback for browsers without the Clipboard API (or pages opened as file://)
+  const legacyCopy = () => {
+    const field = document.createElement('textarea');
+    field.value = email;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(field);
+    showResult(ok);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(email).then(() => showResult(true), legacyCopy);
+  } else {
+    legacyCopy();
+  }
+}
+
 // === CAREER HIGHLIGHTS MODAL ===
 const highlightsOverlay = document.getElementById('highlights-overlay');
 

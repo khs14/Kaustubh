@@ -37,7 +37,7 @@ If you're building your own portfolio, feel free to use this repo for inspiratio
 ```
 ├── index.html          # All page content and markup, plus the image zoom modal script
 ├── style.css           # All styles, grouped into commented sections
-├── script.js           # Animations, tabs, menu, modals, skills explorer, night sky
+├── script.js           # Animations, tabs, menu, modals, skills explorer, night sky, copy-email button
 ├── skills-data.js      # The skills list (edit this file, not the code, to change skills)
 ├── images/             # WebP images for the site, plus PNGs for the favicon and link previews
 ├── ResumeKaustubh.pdf  # The file behind the "Download Resume" button
