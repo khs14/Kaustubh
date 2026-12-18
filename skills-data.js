@@ -89,6 +89,7 @@ const SKILL_GROUPS = {
       ["education", "The NorthCap University", "Reinforcement Learning"]
     ],
     "Human-Centered AI": [
+      ["work", "U-M Living Learning Lab", "Co-designing an operator interface for AI-based dispatch tools (from Jan 2027)"],
       ["education", "University of Michigan", "Human-AI Interaction and Systems"]
     ]
   },
@@ -162,6 +163,9 @@ const SKILL_GROUPS = {
     "Data Structures & Algorithms": [
       ["education", "The NorthCap University", "Data Structures; Analysis & Design of Algorithms; Discrete Mathematics; Theory of Computation"]
     ],
+    "Compilers": [
+      ["education", "University of Michigan", "Advanced Compilers (CSE 583)"]
+    ],
     "Operating Systems": [
       ["education", "The NorthCap University", "Operating System"]
     ],
@@ -185,6 +189,7 @@ const SKILL_GROUPS = {
     ],
     "Entrepreneurship": [
       ["work", "Kotronix Technologies", "Founded and ran the company; $171K in revenue"],
+      ["activity", "Contextive AI", "Mayleben Opportunity Validation grant, University of Michigan"],
       ["education", "The NorthCap University", "Entrepreneurship"]
     ]
   }
