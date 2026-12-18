@@ -1377,9 +1377,39 @@ nav ul li a:hover::after {
 .email-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* keep the copy button on the same line as the email */
   gap: 12px;
   margin: 10px 0;
+}
+
+.copy-wrap {
+  flex-shrink: 0;
+}
+
+/* Phones: shrink the email text a little so it and the copy button fit on one line,
+   even on 320px screens */
+@media only screen and (max-width: 600px) {
+  .email-row {
+    gap: 8px;
+  }
+
+  .contact-left .email-row a {
+    font-size: clamp(15px, 4.6vw, 19px);
+  }
+
+  .contact-left .email-row .icon {
+    margin-right: 10px;
+  }
+
+  .copy-email-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .copy-email-btn svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 .contact-left .email-row a {
