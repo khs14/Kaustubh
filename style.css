@@ -803,6 +803,19 @@ nav ul li a:hover::after {
   transform: translateX(3px);
 }
 
+/* Plain-text company name (no website): same look as a linked name, no hover effect */
+.tab-contents ul li span.company-link {
+  color: #7fff7f;
+  font-size: 1.05rem;
+}
+
+span.company-link:hover {
+  color: #7fff7f;
+  border-bottom-color: rgba(0, 255, 128, 0.25);
+  text-shadow: none;
+  transform: none;
+}
+
 .company-link:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(0, 255, 128, 0.35);

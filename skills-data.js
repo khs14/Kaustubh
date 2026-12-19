@@ -164,7 +164,7 @@ const SKILL_GROUPS = {
       ["education", "The NorthCap University", "Data Structures; Analysis & Design of Algorithms; Discrete Mathematics; Theory of Computation"]
     ],
     "Compilers": [
-      ["education", "University of Michigan", "Advanced Compilers (CSE 583)"]
+      ["education", "University of Michigan", "Advanced Compilers"]
     ],
     "Operating Systems": [
       ["education", "The NorthCap University", "Operating System"]
