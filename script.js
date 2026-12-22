@@ -62,6 +62,40 @@ navLinks.forEach(link => {
   });
 });
 
+// === THEME TOGGLE (dark by default, light is optional) ===
+// The saved choice is applied by a small script in <head> before the page
+// paints; this part handles the button and remembers the choice.
+(function () {
+  const root = document.documentElement;
+  const toggle = document.getElementById('theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (!toggle) return;
+
+  function isLight() {
+    return root.getAttribute('data-theme') === 'light';
+  }
+
+  // Button label says what a click will do
+  function syncButton() {
+    const label = isLight() ? 'Switch to dark mode' : 'Switch to light mode';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+    if (themeMeta) themeMeta.setAttribute('content', isLight() ? '#ffffff' : '#000000');
+  }
+
+  toggle.addEventListener('click', () => {
+    // Fade colours for a moment so the switch isn't a hard flash
+    root.classList.add('theme-switching');
+    if (isLight()) root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', 'light');
+    try { localStorage.setItem('theme', isLight() ? 'light' : 'dark'); } catch (e) {}
+    syncButton();
+    setTimeout(() => root.classList.remove('theme-switching'), 450);
+  });
+
+  syncButton();
+})();
+
 // === COPY EMAIL ===
 function copyEmail(btn) {
   const email = btn.dataset.email;

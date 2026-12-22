@@ -26,6 +26,7 @@ If you're building your own portfolio, feel free to use this repo for inspiratio
   - [Accessibility](#11-accessibility)
   - [SEO and link previews](#12-seo-and-link-previews)
   - [Performance](#13-performance)
+  - [Light / dark mode](#14-light--dark-mode)
 - [Deploying on GitHub Pages](#deploying-on-github-pages)
 - [Using this as a template](#using-this-as-a-template)
 - [Credits](#credits)
@@ -37,7 +38,7 @@ If you're building your own portfolio, feel free to use this repo for inspiratio
 ```
 ├── index.html          # All page content and markup, plus the image zoom modal script
 ├── style.css           # All styles, grouped into commented sections
-├── script.js           # Animations, tabs, menu, modals, skills explorer, night sky, copy-email button
+├── script.js           # Animations, tabs, menu, modals, skills explorer, night sky, copy-email button, theme toggle
 ├── skills-data.js      # The skills list (edit this file, not the code, to change skills)
 ├── images/             # WebP images for the site, plus PNGs for the favicon and link previews
 ├── ResumeKaustubh.pdf  # The file behind the "Download Resume" button
@@ -259,6 +260,17 @@ Things that help keyboard and screen-reader users:
 - The only external script is GSAP. `skills-data.js` loads before `script.js` because the explorer reads `SKILL_GROUPS`.
 
 ---
+
+### 14. Light / dark mode
+
+**Files:** `index.html` (`#theme-toggle`, script in `<head>`), `script.js` → _THEME TOGGLE_, `style.css` → _THEME TOGGLE BUTTON_, _ABOUT IMAGE: LIGHT VERSION + SUN_ and _LIGHT MODE_
+
+- **Dark by default.** The button in the top-right corner (a sun in dark mode, a moon in light mode) sets `data-theme="light"` on `<html>`. Every light colour lives in the _LIGHT MODE_ section at the end of `style.css`, written as `html[data-theme="light"] ...` overrides, so the dark styles above it are untouched.
+- **Remembers the choice.** The choice is saved in `localStorage`. A tiny script in `<head>`, before the stylesheet, applies a saved light choice before the page paints, so returning visitors don't see a flash of the dark theme.
+- **About image.** Light mode swaps in `images/about_me_image_light.webp` (600 × 450, same size as the dark one). Both images are in the HTML; the hidden one has `display: none` and `loading="lazy"`, so dark-mode visitors never download the light image.
+- **Sun instead of stars.** In light mode the night-sky canvas is hidden (its animation stops on its own) and a CSS sun appears: a pulsing glow, slowly turning rays and glints on the water. `mix-blend-mode: multiply` keeps the drawing's black lines on top of the glow. Move the sun with `left`/`top` on `.sun-glow, .sun-rays, .sun-core`.
+- **Readable greens.** The neon greens are swapped for `#057a45` (5.4:1 contrast on white), and coral hovers for `#d9480f`.
+- **Mobile.** On tablets and phones the button stays fixed next to the burger menu; on desktop it sits at the top of the page.
 
 ## Deploying on GitHub Pages
 

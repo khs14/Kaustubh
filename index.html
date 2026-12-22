@@ -12,6 +12,18 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <!-- Theme: dark by default; apply a saved light choice before the page paints -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <title>Kaustubh Hari Sethi | AI/ML Engineer & Researcher</title>
 
   <!-- Primary SEO -->
@@ -73,6 +85,12 @@
   </div>
   <div class="menu-overlay" id="menu-overlay"></div>
 
+  <!-- === THEME TOGGLE (dark / light) === -->
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+    <svg class="theme-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    <svg class="theme-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+  </button>
+
   <!-- === HEADER: nav + name === -->
   <header id="site-header">
     <div class="nav-container" id="nav-container">
@@ -113,10 +131,27 @@
             <img
               src="images/about_me_image.webp"
               alt="About Kaustubh"
-              class="about-image"
+              class="about-image about-image-dark"
+              width="600"
+              height="450"
+              loading="lazy"
+            />
+            <!-- Light mode version: hidden (and not downloaded) in dark mode -->
+            <img
+              src="images/about_me_image_light.webp"
+              alt="About Kaustubh"
+              class="about-image about-image-light"
+              width="600"
+              height="450"
               loading="lazy"
             />
             <canvas class="night-sky" id="about-night-sky" aria-hidden="true"></canvas>
+            <div class="sun-sky" aria-hidden="true">
+              <span class="sun-glow"></span>
+              <span class="sun-rays"></span>
+              <span class="sun-core"></span>
+              <span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span><span class="glint g4"></span>
+            </div>
             <button class="zoom-btn" type="button" onclick="openImageModal(this)" aria-label="Enlarge image">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>
             </button>
@@ -460,6 +495,12 @@
       <div class="image-modal-frame">
         <img id="image-modal-img" src="" alt="" />
         <canvas class="night-sky" id="modal-night-sky" aria-hidden="true"></canvas>
+        <div class="sun-sky" aria-hidden="true">
+          <span class="sun-glow"></span>
+          <span class="sun-rays"></span>
+          <span class="sun-core"></span>
+          <span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span><span class="glint g4"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -495,14 +536,16 @@
 
     function openImageModal(btn) {
       const wrap = btn.closest('.image-zoom-wrap');
-      const source = wrap.querySelector('img');
+      // The visible image (the About section has a dark and a light version)
+      const images = [...wrap.querySelectorAll('img')];
+      const source = images.find((img) => img.getClientRects().length) || images[0];
       const overlay = document.getElementById('image-overlay');
       const modalImg = document.getElementById('image-modal-img');
 
       modalImg.src = source.currentSrc || source.src;
       modalImg.alt = source.alt;
       overlay.classList.toggle('orange', wrap.classList.contains('orange'));
-      // Stars only for the About image
+      // Stars (dark mode) or sun (light mode) only for the About image
       overlay.classList.toggle('has-sky', !!wrap.querySelector('.night-sky'));
       overlay.classList.add('active');
       document.body.style.overflow = 'hidden';
