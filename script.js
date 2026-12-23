@@ -543,3 +543,249 @@ document.addEventListener('keydown', (e) => {
 
   document.querySelectorAll(".night-sky").forEach(createNightSky);
 })();
+
+// === DAYTIME SCENE: light-mode counterpart of the night sky ===
+// Redraws the light About drawing on a canvas so parts of it can move:
+// sunbeams, swaying palm fronds, gliding birds and sunlight on the water.
+// Coordinates are pixels of the original 600 x 450 drawing.
+(function () {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const image = document.querySelector(".about-image-light");
+  if (!image) return;
+
+  const W = 600, H = 450;
+  const SUN = { x: 575, y: -45 };          // light source, just out of frame
+  const PALM = { width: 262, height: 256, sway: 7 }; // area that sways, max px at its top right
+  const FLOCK_EVERY = 14;                  // seconds between passing flocks
+  const FLOCK_DURATION = 13;
+
+  // Sunbeams: angle in degrees (90 = straight down), width, strength,
+  // seconds per brightness cycle, starting phase
+  const BEAMS = [
+    [97, 0.75, 0.50, 11, 0.0],
+    [109, 1.30, 0.75, 14, 1.9],
+    [121, 0.60, 0.55, 9, 3.6],
+    [132, 1.50, 0.85, 16, 5.0],
+    [145, 0.80, 0.60, 12, 0.9],
+    [156, 1.20, 0.65, 15, 2.7],
+    [168, 0.60, 0.45, 10, 4.4]
+  ];
+
+  // The four birds in the drawing: centre, half wingspan, and the box they
+  // are erased from so the moving versions can take their place
+  const BIRDS = [
+    { x: 262, y: 269, size: 17, box: [243, 260, 40, 17] },
+    { x: 290, y: 284, size: 10, box: [279, 278, 26, 11] },
+    { x: 444, y: 273, size: 11, box: [432, 265, 27, 14] },
+    { x: 419, y: 292, size: 5, box: [412, 287, 15, 10] }
+  ];
+
+  // Open water between the laptop and the shore: [y, left, right]
+  const WATER_ROWS = [
+    [339, 288, 505], [344, 288, 525], [349, 286, 535], [354, 284, 530],
+    [359, 282, 535], [364, 280, 530], [369, 280, 520], [374, 285, 500], [379, 295, 470]
+  ];
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const wave = (t, period, phase) => Math.sin((t / period) * Math.PI * 2 + phase);
+
+  // One soft-edged beam, drawn once and reused for all of them
+  const BEAM = (function () {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 128;
+    const g = c.getContext("2d");
+    const px = g.createImageData(256, 128);
+    for (let y = 0; y < 128; y++) {
+      for (let x = 0; x < 256; x++) {
+        const along = (x + 0.5) / 256;
+        const across = (y - 63.5) / 64 / along;
+        const i = (y * 256 + x) * 4;
+        px.data[i] = 255; px.data[i + 1] = 212; px.data[i + 2] = 108;
+        px.data[i + 3] = 255 * Math.exp(-across * across * 5) * Math.pow(1 - along, 1.3);
+      }
+    }
+    g.putImageData(px, 0, 0);
+    return c;
+  })();
+
+  function createDaySky(canvas) {
+    const ctx = canvas.getContext("2d");
+    const base = document.createElement("canvas"); // drawing at screen size, without birds
+    const baseCtx = base.getContext("2d");
+    let scale = 0; // device pixels per drawing pixel; 0 = not ready yet
+
+    const glints = Array.from({ length: 26 }, () => newGlint({}, 0, true));
+
+    function newGlint(g, t, spread) {
+      const [y, left, right] = WATER_ROWS[Math.floor(Math.random() * WATER_ROWS.length)];
+      g.len = rand(7, 15) * (0.7 + (y - 339) / 60); // longer towards the viewer
+      // Of two random spots keep the one further right, nearer the sun
+      g.x = Math.max(rand(left + g.len, right - g.len), rand(left + g.len, right - g.len));
+      g.y = y + rand(-1.5, 1.5);
+      g.life = rand(1.8, 4.2);
+      g.start = t - (spread ? rand(0, g.life) : 0);
+      return g;
+    }
+
+    function resize() {
+      // clientWidth ignores the hover zoom, unlike getBoundingClientRect
+      if (!canvas.clientWidth || !image.complete || !image.naturalWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = base.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = base.height = Math.round(canvas.clientHeight * dpr);
+      scale = canvas.width / W;
+
+      baseCtx.imageSmoothingQuality = "high";
+      baseCtx.drawImage(image, 0, 0, base.width, base.height);
+      baseCtx.fillStyle = "#fff";
+      for (const { box } of BIRDS) baseCtx.fillRect(...box.map((n) => n * scale));
+      draw(time);
+    }
+
+    // Stretch each pixel row sideways a little: most at the top, none at the
+    // bottom of the area, with the left edge pinned so no gap can open there
+    function drawPalm(t) {
+      const w = Math.round(PALM.width * scale);
+      const h = Math.round(PALM.height * scale);
+      const gust = 0.65 + 0.35 * wave(t, 17, 0);
+      for (let y = 0; y < h; y++) {
+        const up = 1 - y / h;
+        const bend = wave(t, 5.2, 0) * gust + wave(t, 2.3, up * 2.5) * 0.22;
+        const shift = bend * PALM.sway * scale * up * Math.sqrt(up);
+        ctx.drawImage(base, 0, y, w, 1, 0, y, w + shift, 1);
+      }
+    }
+
+    function drawSun(t) {
+      const breathe = 1 + 0.06 * wave(t, 7, 0);
+      const r = 520 * breathe;
+      const glow = ctx.createRadialGradient(SUN.x, SUN.y, 0, SUN.x, SUN.y, r);
+      glow.addColorStop(0, "rgba(255,203,66,0.95)");
+      glow.addColorStop(0.2, "rgba(255,214,98,0.62)");
+      glow.addColorStop(0.45, "rgba(255,226,140,0.3)");
+      glow.addColorStop(0.75, "rgba(255,236,180,0.1)");
+      glow.addColorStop(1, "rgba(255,240,195,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      for (const [angle, width, strength, period, phase] of BEAMS) {
+        const sway = 3.5 * wave(t, period * 2.2, phase);
+        ctx.save();
+        ctx.translate(SUN.x, SUN.y);
+        ctx.rotate(((angle + sway) * Math.PI) / 180);
+        ctx.globalAlpha = strength * (0.62 + 0.38 * wave(t, period, phase));
+        ctx.drawImage(BEAM, 0, -60 * width, 620, 120 * width);
+        ctx.restore();
+      }
+    }
+
+    // Thin slivers of sunlight that swell, drift and fade on the sea
+    function drawWater(t) {
+      ctx.fillStyle = "rgb(255,200,84)";
+      for (const g of glints) {
+        let p = (t - g.start) / g.life;
+        if (p >= 1) { newGlint(g, t); p = 0; }
+        const shine = Math.sin(p * Math.PI);
+        ctx.globalAlpha = shine * 0.85;
+        ctx.beginPath();
+        ctx.ellipse(g.x - p * 4, g.y, g.len * (0.5 + 0.5 * shine), 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // wing: 1 = raised, 0 = flat, negative = pushed down
+    function drawBird(x, y, size, wing, tilt) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.scale(size, size);
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        const tipY = -0.42 * wing;
+        ctx.moveTo(0, 0.2);
+        ctx.quadraticCurveTo(side * 0.4, -0.38 * wing - 0.16, side, tipY);
+        ctx.quadraticCurveTo(side * 0.42, -0.38 * wing + 0.04, 0, 0.36);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Glide with raised wings, then a short burst of flapping
+    function wingAt(t, phase) {
+      const burst = Math.max(0, wave(t, 6.5, phase) - 0.35) / 0.65;
+      return 0.85 - Math.min(1, burst * 2) * (0.5 + 0.5 * Math.sin(t * 9 + phase)) * 1.25;
+    }
+
+    function drawBirds(t) {
+      ctx.fillStyle = "#111";
+      BIRDS.forEach((b, i) => {
+        const phase = i * 1.7;
+        const wander = b.size * 0.55;
+        drawBird(
+          b.x + (wave(t, 13 + i, phase) - Math.sin(phase)) * wander,
+          b.y + (wave(t, 7.5 + i, phase) - Math.sin(phase)) * wander * 0.4,
+          b.size, reduceMotion ? 0.85 : wingAt(t, phase), wave(t, 9, phase) * 0.06
+        );
+      });
+
+      // Every so often a small flock crosses the open sky, right to left,
+      // fading into the distance before it reaches the palm
+      const n = Math.floor((t - 2) / FLOCK_EVERY);
+      const p = (t - 2 - n * FLOCK_EVERY) / FLOCK_DURATION;
+      if (reduceMotion || n < 0 || p > 1) return;
+      const height = [105, 60, 150, 85][n % 4];
+      [[0, 0, 9], [21, -9, 7.5], [24, 10, 7], [44, -17, 6]].forEach(([dx, dy, size], i) => {
+        const x = W + 20 - p * 390 + dx;
+        ctx.globalAlpha = Math.max(0, Math.min(1, (x - 255) / 90));
+        const y = height + dy - Math.sin(p * Math.PI) * 22 + wave(t, 3.4, i) * 2;
+        drawBird(x, y, size, 0.25 + 0.7 * Math.sin(t * 7 - i * 0.9), 0);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function draw(t) {
+      if (!scale) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(base, 0, 0);
+      if (!reduceMotion) drawPalm(t);
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      // multiply keeps the drawing's black lines on top of the light
+      ctx.globalCompositeOperation = "multiply";
+      drawSun(t);
+      drawWater(t);
+      drawBirds(t);
+    }
+
+    // Only animate while the canvas is on screen and the tab is visible.
+    // `time` counts animated seconds, so a pause never makes things jump.
+    let time = 0, last = 0, visible = false, rafId = null;
+    function frame(now) {
+      if (last) time += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      draw(time);
+      rafId = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (!rafId && visible && !document.hidden && !reduceMotion) rafId = requestAnimationFrame(frame);
+    }
+    function stop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      last = 0;
+    }
+
+    new ResizeObserver(resize).observe(canvas);
+    image.addEventListener("load", resize);
+    resize();
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start(); else stop();
+    }).observe(canvas);
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+  }
+
+  document.querySelectorAll(".day-sky").forEach(createDaySky);
+})();

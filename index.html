@@ -146,10 +146,7 @@
               loading="lazy"
             />
             <canvas class="night-sky" id="about-night-sky" aria-hidden="true"></canvas>
-            <div class="sun-sky" aria-hidden="true">
-              <span class="sun-glow"></span>
-              <span class="sun-rays"></span>
-            </div>
+            <canvas class="day-sky" aria-hidden="true"></canvas>
             <button class="zoom-btn" type="button" onclick="openImageModal(this)" aria-label="Enlarge image">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>
             </button>
@@ -236,6 +233,7 @@
                 <a class="company-link" href="https://umich.edu/" target="_blank" rel="noopener noreferrer">University of Michigan, Ann Arbor</a>
                 <p class="role-line">Master's in Computer Science and Engineering | 2026 – 2028</p>
                 <ul class="points">
+                  <li>GPA <strong class="impact">4.0/4.0</strong>.</li>
                   <li><strong class="impact">Dow Sustainability Fellow (2027)</strong>, Dow Sustainability Fellowship Program, administered by the Graham Sustainability Institute.</li>
                 </ul>
                 <p class="skills-line"><strong class="highlight-skill">Courses:</strong> Human-AI Interaction and Systems, Advanced Database Systems, Computer and Network Security, Advanced Compilers</p>
@@ -309,7 +307,7 @@
                 <a class="company-link" href="https://www.ncuindia.edu/" target="_blank" rel="noopener noreferrer">The NorthCap University</a>
                 <p class="role-line">B.Tech in Computer Science (AI/ML) | 2021 – 2025</p>
                 <ul class="points">
-                  <li>CGPA <strong class="impact">8.94/10</strong> (GPA 3.65/4) with a Merit Scholarship in all semesters.</li>
+                  <li>CGPA <strong class="impact">8.94/10</strong> (GPA 3.65/4.0) with a Merit Scholarship in all semesters.</li>
                   <li>Peer Tutor for Python &amp; Cyber Security.</li>
                   <li>Completed <strong class="impact">560+ hours</strong> of community service.</li>
                 </ul>
@@ -493,10 +491,7 @@
       <div class="image-modal-frame">
         <img id="image-modal-img" src="" alt="" />
         <canvas class="night-sky" id="modal-night-sky" aria-hidden="true"></canvas>
-        <div class="sun-sky" aria-hidden="true">
-          <span class="sun-glow"></span>
-          <span class="sun-rays"></span>
-        </div>
+        <canvas class="day-sky" aria-hidden="true"></canvas>
       </div>
     </div>
   </div>

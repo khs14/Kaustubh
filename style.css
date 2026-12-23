@@ -1894,93 +1894,46 @@ html.theme-switching *::after {
 }
 
 /* ================================
-   ABOUT IMAGE: LIGHT VERSION + SUNLIGHT
-   Light mode swaps in about_me_image_light.webp; the night sky is replaced
-   by warm sunlight from a sun just out of frame (top right): a soft yellow
-   glow that breathes and gentle light beams that sway across the sky.
-   multiply blending keeps the drawing's black lines on top of the light.
+   ABOUT IMAGE: LIGHT VERSION + DAYTIME SCENE
+   Light mode swaps in about_me_image_light.webp and covers it with a canvas
+   that redraws it with sunbeams, a swaying palm, birds and light on the
+   water (see DAYTIME SCENE in script.js).
 ================================== */
 .about-image-light,
-.sun-sky {
+.day-sky {
   display: none;
 }
 
-.sun-sky {
+.day-sky {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  overflow: hidden;
   border-radius: inherit;
   transition: transform 0.6s ease;
 }
 
-.image-zoom-wrap:hover .sun-sky {
+.image-zoom-wrap:hover .day-sky {
   transform: scale(1.04);
 }
 
-.image-modal-frame .sun-sky {
+.image-modal-frame .day-sky {
   border-radius: 8px;
   transition: none;
 }
 
-/* Light source: just past the top-right corner (fraction of the image) */
-.sun-glow,
-.sun-rays {
-  position: absolute;
-  left: 96%;
-  top: -10%;
-  translate: -50% -50%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  mix-blend-mode: multiply;
-}
-
-/* Warm wash of yellow light, strongest in the corner */
-.sun-glow {
-  width: 150%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 205, 70, 0.95) 0%,
-    rgba(255, 214, 102, 0.6) 14%,
-    rgba(255, 224, 140, 0.3) 30%,
-    rgba(255, 232, 170, 0.1) 46%,
-    rgba(255, 232, 170, 0) 62%
-  );
-  animation: sunPulse 6s ease-in-out infinite;
-}
-
-/* Soft light beams fanning out from the corner */
-.sun-rays {
-  width: 190%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 196, 60, 0) 0deg,
-    rgba(255, 200, 80, 0.16) 4deg,
-    rgba(255, 196, 60, 0) 8deg,
-    rgba(255, 196, 60, 0) 17deg
-  );
-  -webkit-mask: radial-gradient(circle, #000 0 8%, rgba(0, 0, 0, 0.55) 22%, transparent 48%);
-  mask: radial-gradient(circle, #000 0 8%, rgba(0, 0, 0, 0.55) 22%, transparent 48%);
-  animation: sunSway 14s ease-in-out infinite;
-}
-
-@keyframes sunPulse {
-  0%, 100% { scale: 0.96; opacity: 0.8; }
-  50%      { scale: 1.04; opacity: 1; }
-}
-
-@keyframes sunSway {
-  0%, 100% { rotate: -3deg; opacity: 0.8; }
-  50%      { rotate: 3deg;  opacity: 1; }
+/* Same exceptions as the image underneath, so the two always line up */
+@media (hover: none), (max-width: 768px) {
+  .image-zoom-wrap:hover .day-sky {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sun-glow,
-  .sun-rays {
-    animation: none;
-  }
-
-  .image-zoom-wrap:hover .sun-sky {
+  .day-sky,
+  .image-zoom-wrap:hover .day-sky {
+    transition: none;
     transform: none;
   }
 }
@@ -2297,8 +2250,8 @@ html[data-theme="light"] .about-image-dark { display: none; }
 html[data-theme="light"] .about-image-light { display: block; }
 html[data-theme="light"] .image-zoom-wrap .night-sky,
 html[data-theme="light"] .image-overlay.has-sky .image-modal-frame .night-sky { display: none; }
-html[data-theme="light"] .about-col-1 .sun-sky,
-html[data-theme="light"] .image-overlay.has-sky .image-modal-frame .sun-sky { display: block; }
+html[data-theme="light"] .about-col-1 .day-sky,
+html[data-theme="light"] .image-overlay.has-sky .image-modal-frame .day-sky { display: block; }
 
 /* Career Highlights button + modal */
 html[data-theme="light"] .career-highlights-btn {
